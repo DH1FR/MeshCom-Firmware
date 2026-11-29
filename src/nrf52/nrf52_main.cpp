@@ -1174,6 +1174,8 @@ void nrf52setup()
         extern uint32_t readResetReason(void);
         if(readResetReason() & (0x00010000u | 0x00100000u))
             t114BeepWake();
+        else
+            t114BeepStart();   // power-on / any other reset
     }
     #endif
 
@@ -2553,6 +2555,7 @@ void nrf52loop()
 
     #if defined(BOARD_HELTEC_T114)
     t114BacklightTick();   // dims in the second half of the off timer, back to full on activity
+    t114BeepTick();        // piezo beeper: advances a running tone sequence
     #endif
     
     // rebootAuto

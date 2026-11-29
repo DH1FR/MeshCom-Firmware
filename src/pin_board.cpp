@@ -324,6 +324,7 @@ constexpr int kHard[] = {
     , 17, 19, 20, 22, 23, 24, 25
     // piezo beeper (variants/heltec_t114/configuration.h): driven at every wake-up from deep sleep
     , 45
+    , 47   // second lead of the piezo
     #endif
 };
 

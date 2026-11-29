@@ -1850,6 +1850,9 @@ void commandAction(char *umsg_text, bool ble)
             delay(100);
 
             printdeb("\n== Display ==\n--display on/off        display\n--nomsgall on/off       hide '*' messages\n--contrast 1-255        OLED contrast\n--msgwake on/off        message wakes an off display\n");
+            #if defined(BOARD_HELTEC_T114)
+            printdeb("--beep on/off          piezo: tone for a message, DM = callsign in Morse\n--beeptest <Hz> [ms]  test tone\n");
+            #endif
             #if defined(HAS_TFT_114)
             printdeb("--theme auto|dark|light  display theme (auto = light)\n");
             #endif
@@ -4644,6 +4647,27 @@ void commandAction(char *umsg_text, bool ble)
     }
     else
     #if defined(BOARD_HELTEC_T114)
+    // --beep on|off: piezo beeper (tone for a new message, the callsign in Morse code for a DM to this node)
+    if(commandCheck(msg_text+2, (char*)"beep on") == 0)
+    {
+        meshcom_settings.node_beep = true;
+        save_settings();
+        printdeb("--beep on\n");
+        if(ble)
+            sendNodeSetting();
+        return;
+    }
+    else
+    if(commandCheck(msg_text+2, (char*)"beep off") == 0)
+    {
+        meshcom_settings.node_beep = false;
+        save_settings();
+        printdeb("--beep off\n");
+        if(ble)
+            sendNodeSetting();
+        return;
+    }
+    else
     // --beeptest <Hz> [ms]: one test tone on the piezo beeper (PIN_BEEPER), to find out which pitches it plays well
     if(commandCheck(msg_text+2, (char*)"beeptest ") == 0)
     {
@@ -8207,6 +8231,9 @@ void commandAction(char *umsg_text, bool ble)
                     getCountry(meshcom_settings.node_country).c_str() , getFreq(), getPower(), (bBOOSTEDGAIN?"on":"off"));
 
             printfdeb("...MSGWAKE %s\n", (bMsgWake?"on":"off"));   // T114-DARK-01
+            #if defined(BOARD_HELTEC_T114)
+            printfdeb("...BEEP %s\n", (meshcom_settings.node_beep?"on":"off"));
+            #endif
             #if defined(HAS_TFT_114)
             printfdeb("...THEME %s\n", (bDisplayDark?"dark":"light"));
             #endif
@@ -8736,6 +8763,7 @@ void sendNodeSetting()
     //   MTU   Ethernet/WiFi MTU (--mtu)
     //   VOLT  true = display shows the battery voltage, false = percent (--volt / --proz)
     //   MWAKE    true = a message wakes a display that is switched off, false = it stays dark (--msgwake)
+    //   BEEP     true = the piezo beeper is on (--beep), only on the Heltec T114
     //   NCON  net console on (--netconsole), only with net console in the build
     //   KISS  KISS/TCP bit mask: 1 on, 2 TX, 4 RxMeta, 8 Auth (--kiss ...), only ESP32 with KISS
     JsonDocument nsetdoc1;
@@ -8750,6 +8778,9 @@ void sendNodeSetting()
     nsetdoc1["MTU"] = meshcom_settings.node_ethmtu;
     nsetdoc1["VOLT"] = bDisplayVolt;
     nsetdoc1["MWAKE"]   = bMsgWake;   // T114-DARK-01: --msgwake (true = a message wakes an off display), for the BLE hub
+    #if defined(BOARD_HELTEC_T114)
+    nsetdoc1["BEEP"] = meshcom_settings.node_beep;   // --beep, for the BLE hub
+    #endif
     #ifndef DISABLE_NET_CONSOLE
     nsetdoc1["NCON"] = bNETCONSOLE;
     #endif
