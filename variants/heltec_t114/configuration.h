@@ -57,6 +57,9 @@ definitions for RAK4631
 #define PIN_VEXT_CTL      21
 #define VEXT_ENABLE       1
 
+// Piezo beeper (optional): header GPIO45 -> about 330 ohm -> piezo -> GND
+#define PIN_BEEPER        45
+
 #define PIN_SPI1_MISO         (43)
 #define PIN_SPI1_MOSI         (41)
 #define PIN_SPI1_SCK          (40)

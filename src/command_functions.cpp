@@ -6,6 +6,9 @@
 #include "capture_functions.h"
 #include "loop_functions.h"
 #include "loop_functions_extern.h"
+#if defined(BOARD_HELTEC_T114)
+#include "nrf52/t114_beep.h"
+#endif
 #if defined(HAS_TFT)
 #include "tft_display_functions.h"   // #1182: tftBacklight()
 #endif
@@ -4640,6 +4643,21 @@ void commandAction(char *umsg_text, bool ble)
         return;
     }
     else
+    #if defined(BOARD_HELTEC_T114)
+    // --beeptest <Hz> [ms]: one test tone on the piezo beeper (PIN_BEEPER), to find out which pitches it plays well
+    if(commandCheck(msg_text+2, (char*)"beeptest ") == 0)
+    {
+        int bf = 0, bd = 200;
+        if(sscanf(msg_text+11, "%d %d", &bf, &bd) < 1 || bf < 100 || bf > 8000 || bd < 1 || bd > 2000)
+        {
+            printdeb("--beeptest <100..8000 Hz> [1..2000 ms]\n");
+            return;
+        }
+        t114BeepTone((uint16_t)bf, (uint16_t)bd);
+        return;
+    }
+    else
+    #endif
     if(commandCheck(msg_text+2, (char*)"pingtime ") == 0)
     {
         bArgOk = cmdArgInt(msg_text+11, &iVar);

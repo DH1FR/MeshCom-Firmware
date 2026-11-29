@@ -12,6 +12,7 @@
 #include "instrument.h"
 #if defined(BOARD_HELTEC_T114)
 #include "t114_backlight.h"
+#include "t114_beep.h"
 #endif
 #include "track_warning.h" // TRK-01: Warnhinweis bei aktivem Track
 #include <maxhop.h>         // CS-01: plausibility of the persisted text hop limit
@@ -1166,6 +1167,15 @@ void nrf52setup()
         extern uint32_t readResetReason(void);
         Serial.printf("[BOOT] RESETREAS=0x%08lX\n", (unsigned long)readResetReason());
     }
+
+    #if defined(BOARD_HELTEC_T114)
+    // Wake-up from deep sleep (System OFF): RESETREAS bit 16 = GPIO DETECT (button), bit 20 = VBUS (USB plugged in).
+    {
+        extern uint32_t readResetReason(void);
+        if(readResetReason() & (0x00010000u | 0x00100000u))
+            t114BeepWake();
+    }
+    #endif
 
 
     Radio.SetModem(MODEM_LORA);
